@@ -4,8 +4,12 @@
 
 Typed, read-only diagnostics for Laravel applications, runtime, database, storage and configured services. No frontend, routes, migrations, scheduled tasks or automatic health checks. Suitable for an authorization-protected system information page or an application-owned monitoring task.
 
+
 **Requirements:** PHP 8.3+, Laravel 12/13. PostgreSQL database size is supported; other PDO drivers still report connectivity and available server version metadata. The Meilisearch PHP SDK and Redis support are optional for their respective probes.
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/skrynya/laravel-system-info.svg?style=flat-square)](https://packagist.org/packages/skrynya/laravel-system-info)
+[![GitHub Tests Action Status](https://github.com/skrynya/laravel-system-info/actions/workflows/tests.yml/badge.svg)](https://github.com/skrynya/laravel-system-info/actions?query=workflow%3ATests+branch%3Amain)
+[![Total Downloads](https://img.shields.io/packagist/dt/skrynya/laravel-system-info.svg?style=flat-square)](https://packagist.org/packages/skrynya/laravel-system-info)
 ## Installation
 
 ```bash
@@ -19,9 +23,6 @@ Laravel discovers the service provider automatically.
 
 Call the service explicitly from your own controller, command or task. Diagnostics are installation-wide: authorize access before returning the snapshot.
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/skrynya/laravel-system-info.svg?style=flat-square)](https://packagist.org/packages/skrynya/laravel-system-info)
-[![GitHub Tests Action Status](https://github.com/skrynya/laravel-system-info/actions/workflows/tests.yml/badge.svg)](https://github.com/skrynya/laravel-system-info/actions?query=workflow%3ATests+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/skrynya/laravel-system-info.svg?style=flat-square)](https://packagist.org/packages/skrynya/laravel-system-info)
 ```php
 use Illuminate\Http\Request;
 use Skrynya\Laravel\SystemInfo\SystemInfo;
