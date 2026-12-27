@@ -1,0 +1,69 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            testbench: '^10.12'
+          - php: '8.4'
+            testbench: '^10.12'
+          - php: '8.5'
+            testbench: '^11.3'
+          - php: '8.6'
+            testbench: '^11.3'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: system_info_test
+          POSTGRES_USER: system_info_test
+          POSTGRES_PASSWORD: system-info-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U system_info_test -d system_info_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      meilisearch:
+        image: getmeili/meilisearch:v1.60.2
+        env:
+          MEILI_ENV: production
+          MEILI_MASTER_KEY: system-info-test-key-only
+          MEILI_NO_ANALYTICS: "true"
+        ports:
+          - 7700:7700
+    env:
+      SYSTEM_INFO_TEST_PGSQL_HOST: 127.0.0.1
+      SYSTEM_INFO_TEST_REDIS_HOST: 127.0.0.1
+      SYSTEM_INFO_TEST_MEILI_HOST: http://127.0.0.1:7700
+      SYSTEM_INFO_TEST_MEILI_KEY: system-info-test-key-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_pgsql, redis
+          coverage: none
+      - run: composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-update --no-interaction
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer lint
+      - name: Wait for Meilisearch
+        run: |
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:7700/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: composer test
